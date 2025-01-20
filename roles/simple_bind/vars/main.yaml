@@ -43,19 +43,14 @@ _sbind_listen: |-
   {% set sections = ('listen_on', 'listen_on_v6') %}
   {% set ns = namespace(result=[]) %}
   {% for section in sections %}
-  {% set opt = (simple_bind__options or {}).get(section) or [] %}
-  {% set opt = [opt] if opt is not iterable or opt is string else opt %}
+  {% set opt =
+    simple_bind__options[section] | d([], true) | tina_pm.common.to_list %}
   {% set ns.sresult = [] %}
   {% for item in opt | select %}
   {% set item = item if item is mapping else dict(match_list=item) %}
   {% set port = item.get('port') or 53 %}
-  {% set match_list = item.get('match_list') %}
   {% set match_list =
-    ['any'] if not match_list else
-    [match_list]
-    if match_list is not iterable or match_list is string else
-    match_list
-  %}
+    item['match_list'] | d(['any'], true) | tina_pm.common.to_list %}
   {% set ns.sresult = ns.sresult + [
       item | combine({'port': port, 'match_list': match_list})] %}
   {% endfor %}
