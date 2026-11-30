@@ -18,6 +18,8 @@ sshd__service_name: ~
 sshd__config_path: ~
 # Path to the configuration fragments directory.
 sshd__configd_dir: ~
+# File creation mask for configuration files and directories.
+sshd__config_mask: ~
 
 # Set a default value for the deprecated `ansible_managed` variable, in case the
 # user has not configured it manually.
