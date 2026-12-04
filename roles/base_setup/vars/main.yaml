@@ -6,12 +6,19 @@ _base_setup__sudo_group_by_os_family:
   Debian: sudo
   RedHat: wheel
 
-_base_setup__pkg_install: |-
+_base_setup__pkg_install_for_debian: |-
   {{
     (['sudo'] if base_setup__setup_sudo | bool else []) +
     (['postfix'] if base_setup__setup_postfix | bool else []) +
     (['locales'] if base_setup__setup_locales | bool else []) +
-    (base_setup__pkg_install or [])
+    (base_setup__pkg_install_for_debian or [])
+  }}
+
+_base_setup__pkg_install_for_redhat: |-
+  {{
+    (['sudo'] if base_setup__setup_sudo | bool else []) +
+    (['postfix'] if base_setup__setup_postfix | bool else []) +
+    (base_setup__pkg_install_for_redhat or [])
   }}
 
 # Debian locale.gen entries and RedHat language packs share one source. One
