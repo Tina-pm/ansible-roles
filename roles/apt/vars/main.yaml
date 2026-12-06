@@ -76,6 +76,10 @@ _apt_distro_name2info:
   noble: [ubuntu, 24.04]
   oracular: [ubuntu, 24.10]
   plucky: [ubuntu, 25.04]
+  questing: [ubuntu, 25.10]
+  resolute: [ubuntu, 26.04]
+  stonking: [ubuntu, 26.10]
+  tenacious: [ubuntu, 27.04]
 
 apt__default_distro: |-
   {{ apt__distro_aliases.get('stable') }}
@@ -105,7 +109,8 @@ _apt_current_ubuntu_distros:
   - focal
   - jammy
   - noble
-  - plucky
+  - resolute
+  - stonking
 _apt_current_distros: |-
   {{
     apt__distro_aliases.values() | ansible.builtin.difference(['sid']) +
