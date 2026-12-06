@@ -1,5 +1,11 @@
 # vim:ts=2:sw=2:et:ai:sts=2
 ---
+
+- name: Gather facts
+  ansible.builtin.setup:
+    gather_subset: ['!all', '!min', distribution_release]
+  when: ansible_facts.distribution_release is not defined
+
 - name: Abort if distribution mismatch
   ansible.builtin.fail:
     msg: |-
