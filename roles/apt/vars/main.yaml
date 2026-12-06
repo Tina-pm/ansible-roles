@@ -2,7 +2,7 @@
 ---
 
 # Distribution aliases.
-apt__distro_aliases:
+_apt_distro_aliases:
   unstable: sid
   testing: forky
   stable: trixie
@@ -81,25 +81,25 @@ _apt_distro_name2info:
   stonking: [ubuntu, 26.10]
   tenacious: [ubuntu, 27.04]
 
-apt__default_distro: |-
-  {{ apt__distro_aliases.get('stable') }}
+_apt_default_distro: |-
+  {{ _apt_distro_aliases.get('stable') }}
 
 ## Computed properties for user-defined `apt__distro`.
 
-apt__distro_name: |-
-  {{ apt__distro_aliases.get(apt__distro, apt__distro) }}
+_apt_distro_name: |-
+  {{ _apt_distro_aliases.get(apt__distro, apt__distro) }}
 
 _apt_distro_info: |-
-  {{ _apt_distro_name2info.get(apt__distro_name, ['unknown', -1]) }}
+  {{ _apt_distro_name2info.get(_apt_distro_name, ['unknown', -1]) }}
 
-apt__vendor: |-
+_apt_vendor: |-
   {{ _apt_distro_info[0] }}
 
-apt__distro_ver: |-
+_apt_distro_ver: |-
   {{ _apt_distro_info[1] }}
 
-apt__distro_is_unstable: |-
-  {{ apt__distro_name == 'sid' }}
+_apt_distro_is_unstable: |-
+  {{ _apt_distro_name == 'sid' }}
 
 # Distributions with full support.
 _apt_current_ubuntu_distros:
@@ -113,103 +113,97 @@ _apt_current_ubuntu_distros:
   - stonking
 _apt_current_distros: |-
   {{
-    apt__distro_aliases.values() | ansible.builtin.difference(['sid']) +
+    _apt_distro_aliases.values() | ansible.builtin.difference(['sid']) +
     _apt_current_ubuntu_distros
   }}
 
-apt__distro_is_current: |-
-  {{ apt__distro_name in _apt_current_distros }}
+_apt_distro_is_current: |-
+  {{ _apt_distro_name in _apt_current_distros }}
 
-apt__distro_is_released: |-
+_apt_distro_has_security: |-
   {{
-    apt__distro_ver is version('1', 'ge') and
-    apt__distro_ver is version('999', 'lt')
+    (_apt_distro_ver is version('2.1', 'ge') and not _apt_distro_is_unstable)
+    or _apt_vendor == 'ubuntu'
   }}
 
-apt__distro_has_security: |-
+_apt_distro_has_updates: |-
+  {{ _apt_distro_is_current }}
+
+_apt_distro_has_proposed_updates: |-
+  {{ _apt_distro_is_current }}
+
+_apt_distro_has_backports: |-
   {{
-    (apt__distro_ver is version('2.1', 'ge') and not apt__distro_is_unstable)
-    or apt__vendor == 'ubuntu'
+    (_apt_distro_ver is version('12', 'ge') and not _apt_distro_is_unstable)
+    or _apt_vendor == 'ubuntu'
   }}
 
-apt__distro_has_updates: |-
-  {{ apt__distro_is_current }}
-
-apt__distro_has_proposed_updates: |-
-  {{ apt__distro_is_current }}
-
-apt__distro_has_backports: |-
+_apt_python3_is_default: |-
   {{
-    (apt__distro_ver is version('12', 'ge') and not apt__distro_is_unstable)
-    or apt__vendor == 'ubuntu'
-  }}
-
-apt__python3_is_default: |-
-  {{
-    apt__distro_ver is version('18.04', 'gt')
-    if apt__vendor == 'ubuntu' else
-    apt__distro_ver is version('11', 'ge')
+    _apt_distro_ver is version('18.04', 'gt')
+    if _apt_vendor == 'ubuntu' else
+    _apt_distro_ver is version('11', 'ge')
   }}
 
 ## Computed defaults based on user-defined `apt__distro`.
 
-apt__default_security_distro: |-
+_apt_default_security_distro: |-
   {{
-    apt__distro + (
+    _apt_distro_name + (
       '-security' if (
-        apt__distro_ver is version('11', 'ge') or apt__vendor == 'ubuntu'
+        _apt_distro_ver is version('11', 'ge') or _apt_vendor == 'ubuntu'
       ) else '/updates'
     )
   }}
 
-apt__default_updates_distro: '{{ apt__distro }}-updates'
+_apt_default_updates_distro: '{{ _apt_distro_name }}-updates'
 
-apt__default_prop_updates_distro: |-
+_apt_default_prop_updates_distro: |-
   {{
-    apt__distro + (
-      '-proposed-updates' if apt__vendor == 'debian' else '-proposed'
+    _apt_distro_name + (
+      '-proposed-updates' if _apt_vendor == 'debian' else '-proposed'
     )
   }}
 
-apt__default_backports_distro: '{{ apt__distro }}-backports'
+_apt_default_backports_distro: '{{ _apt_distro_name }}-backports'
 
-apt__default_mirror: |-
+_apt_default_mirror: |-
   {{
     (
       'http://archive.ubuntu.com/ubuntu/'
-      if apt__distro_is_current else
+      if _apt_distro_is_current else
       'http://old-releases.ubuntu.com/ubuntu/'
-    ) if apt__vendor == 'ubuntu' else (
+    ) if _apt_vendor == 'ubuntu' else (
       'http://deb.debian.org/debian/'
-      if apt__distro_is_current or apt__distro_is_unstable else
+      if _apt_distro_is_current or _apt_distro_is_unstable else
       'http://archive.debian.org/debian/'
     )
   }}
 
-apt__default_security_mirror: |-
+_apt_default_security_mirror: |-
   {{
     (
       'http://security.ubuntu.com/ubuntu/'
-      if apt__distro_is_current else
+      if _apt_distro_is_current else
       'http://old-releases.ubuntu.com/ubuntu/'
-    ) if apt__vendor == 'ubuntu' else (
+    ) if _apt_vendor == 'ubuntu' else (
       'http://security.debian.org/debian-security/'
-      if apt__distro_is_current else
+      if _apt_distro_is_current else
       'http://archive.debian.org/debian-security/'
     )
   }}
 
-apt__default_updates_mirror: '{{ apt__mirror }}'
+_apt_default_updates_mirror: '{{ apt__mirror }}'
 
-apt__default_prop_updates_mirror: '{{ apt__mirror }}'
+_apt_default_prop_updates_mirror: '{{ apt__mirror }}'
 
-apt__default_backports_mirror: '{{ apt__mirror }}'
+_apt_default_backports_mirror: '{{ apt__mirror }}'
 
-apt__default_components: |-
+_apt_default_components: |-
   {{
     ['main',  'universe',  'restricted',  'multiverse']
-    if apt__vendor == 'ubuntu' else
+    if _apt_vendor == 'ubuntu' else
     ['main', 'contrib', 'non-free', 'non-free-firmware']
-    if apt__distro_ver is version('12', 'ge') else
+    if _apt_distro_ver is version('12', 'ge') else
     ['main', 'contrib', 'non-free']
   }}
