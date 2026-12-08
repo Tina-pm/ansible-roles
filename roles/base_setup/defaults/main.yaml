@@ -8,6 +8,7 @@ base_setup__pkg_install: []
 base_setup__svc_enable_start: []
 
 base_setup__setup_sudo: true
+base_setup__passwordless_sudo: false
 
 # Users in this group can use sudo. The group depends on the host's OS
 # family.
