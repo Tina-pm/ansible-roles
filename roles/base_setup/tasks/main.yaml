@@ -50,7 +50,7 @@
     state: present
   when: base_setup__setup_postfix is ansible.builtin.truthy(convert_bool=true)
 
-- name: Start and enable service
+- name: Start and enable postfix service
   ansible.builtin.service:
     name: postfix
     state: started
