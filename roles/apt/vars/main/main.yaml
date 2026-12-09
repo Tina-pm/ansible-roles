@@ -2,7 +2,11 @@
 ---
 
 # Distribution aliases.
-_apt_distro_aliases: '{{ tina__supported_distros.debian.aliases }}'
+_apt_distro_aliases: |-
+  {{
+    tina__supported_distros.ubuntu.aliases |
+    ansible.builtin.combine(tina__supported_distros.debian.aliases)
+  }}
 
 # Distribution information (vendor, version) indexed by name.
 _apt_distro_name2info: |-
