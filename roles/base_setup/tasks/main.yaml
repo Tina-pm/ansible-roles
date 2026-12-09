@@ -4,7 +4,8 @@
   ansible.builtin.stat:
     path: /etc/cloud/cloud.cfg
   register: _cloud_init_cfg
-  when: base_setup__disable_cloud_init | bool
+  when:
+    base_setup__disable_cloud_init is ansible.builtin.truthy(convert_bool=true)
   check_mode: false
 
 - name: Disable cloud-init
@@ -14,20 +15,22 @@
     modification_time: preserve
     access_time: preserve
     mode: '0644'
-  when: base_setup__disable_cloud_init | bool and _cloud_init_cfg.stat.exists
+  when:
+    base_setup__disable_cloud_init is ansible.builtin.truthy(convert_bool=true)
 
 - name: Disable systemd-resolved (removing libnss-resolve)
   ansible.builtin.package:
     name: libnss-resolve
     state: absent
-  when: base_setup__disable_resolved | bool
+  when:
+    base_setup__disable_resolved is ansible.builtin.truthy(convert_bool=true)
 
 - name: Set hostname and FQDN
   ansible.builtin.include_role:
     name: hostname
   vars:
     hostname__fqdn: '{{ base_setup__set_hostname }}'
-  when: base_setup__set_hostname is ansible.builtin.truthy
+  when: base_setup__set_hostname is ansible.builtin.truthy(convert_bool=true)
 
 - name: Setup APT, upgrade installed packages, and install base packages
   ansible.builtin.include_role:
@@ -45,14 +48,14 @@
   ansible.builtin.package:
     name: postfix
     state: present
-  when: base_setup__setup_postfix
+  when: base_setup__setup_postfix is ansible.builtin.truthy(convert_bool=true)
 
 - name: Start and enable service
   ansible.builtin.service:
     name: postfix
     state: started
     enabled: true
-  when: base_setup__setup_postfix
+  when: base_setup__setup_postfix is ansible.builtin.truthy(convert_bool=true)
 
 - name: Set mail relay
   ansible.builtin.lineinfile:
@@ -62,8 +65,8 @@
     insertafter: '^\s*#relayhost'
     state: present
   when:
-    base_setup__mail_relay is ansible.builtin.truthy and
-    base_setup__setup_postfix | bool
+    base_setup__mail_relay is ansible.builtin.truthy(convert_bool=true) and
+    base_setup__setup_postfix is ansible.builtin.truthy(convert_bool=true)
   notify: _tina_reload_postfix
 
 - name: Set hostname for postfix
@@ -73,8 +76,8 @@
     regexp: '^myhostname\s*='
     state: present
   when:
-    base_setup__set_hostname is ansible.builtin.truthy and
-    base_setup__setup_postfix | bool
+    base_setup__set_hostname is ansible.builtin.truthy(convert_bool=true) and
+    base_setup__setup_postfix is ansible.builtin.truthy(convert_bool=true)
   notify: _tina_reload_postfix
 
 - name: Set mailname
@@ -86,15 +89,15 @@
     group: root
     mode: '0644'
   when:
-    base_setup__set_hostname is ansible.builtin.truthy and
-    base_setup__setup_postfix | bool
+    base_setup__set_hostname is ansible.builtin.truthy(convert_bool=true) and
+    base_setup__setup_postfix is ansible.builtin.truthy(convert_bool=true)
   notify: _tina_reload_postfix
 
 - name: Install sudo
   ansible.builtin.package:
     name: sudo
     state: present
-  when: base_setup__setup_sudo
+  when: base_setup__setup_sudo is ansible.builtin.truthy(convert_bool=true)
 
 - name: Set up sudoers for sudo group
   ansible.builtin.lineinfile:
@@ -108,7 +111,7 @@
         ''
       }}ALL
     validate: visudo -cf %s
-  when: base_setup__setup_sudo | bool
+  when: base_setup__setup_sudo is ansible.builtin.truthy(convert_bool=true)
 
 - name: Configure locales
   ansible.builtin.include_role:
@@ -116,7 +119,7 @@
   vars:
     locales__default_locale: '{{ base_setup__default_locale }}'
     locales__install: '{{ base_setup__locales_to_be_generated }}'
-  when: base_setup__setup_locales is ansible.builtin.truthy
+  when: base_setup__setup_locales is ansible.builtin.truthy(convert_bool=true)
 
 - name: Bash defaults
   ansible.builtin.template:
