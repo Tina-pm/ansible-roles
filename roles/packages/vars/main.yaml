@@ -1,0 +1,63 @@
+# vim:ts=2:sw=2:et:ai:sts=2
+---
+
+# Package specifications: coalesce to a list of lists.
+_packages_install: |-
+  {{
+    packages__install | d([], true) |
+    tina_pm.common.to_list() |
+    ansible.builtin.map('tina_pm.common.to_list')
+  }}
+
+# Check that all items contain exactly 1 (name) or 3 (name, op, ver) items.
+_packages_install_validated: |-
+  {{
+    (
+      __undefined__ |
+      ansible.builtin.mandatory(msg='invalid package specification')
+    ) if (
+      _packages_install |
+      ansible.builtin.map('ansible.builtin.length') |
+      ansible.builtin.reject('eq', 1) |
+      ansible.builtin.reject('eq', 3)
+    ) else _packages_install
+  }}
+
+# Convert to package specifications as expected by apt (no spaces).
+_packages_install_apt: |-
+  {{
+    _packages_install_validated |
+    ansible.builtin.map('ansible.builtin.join')
+  }}
+
+# Convert to package specifications as expected by dnf (spaces between name,
+# operator, and version spec).
+_packages_install_dnf: |-
+  {{
+    _packages_install_validated |
+    ansible.builtin.map('ansible.builtin.join', ' ')
+  }}
+
+_packages_update_cache: |-
+  {{ packages__update_cache is ansible.builtin.truthy(convert_bool=true) }}
+
+_packages_cache_valid_time: |-
+  {{ packages__cache_ttl if _packages_update_cache else omit }}
+
+_packages_allow_downgrade: |-
+  {{ packages__allow_downgrade is ansible.builtin.truthy(convert_bool=true) }}
+
+_packages_install_recommended: |-
+  {{
+    omit if packages__install_recommended is none else
+    packages__install_recommended is ansible.builtin.truthy(convert_bool=true)
+  }}
+
+_packages_remove: |-
+  {{ packages__remove | d([], true) | tina_pm.common.to_list() }}
+
+_packages_autoremove: |-
+  {{ packages__autoremove is ansible.builtin.truthy(convert_bool=true) }}
+
+_packages_purge_removed: |-
+  {{ packages__purge_removed is ansible.builtin.truthy(convert_bool=true) }}
