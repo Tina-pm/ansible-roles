@@ -90,8 +90,8 @@ _locales_validate_script: |
   for code in sys.argv[1:]:
     try:
       locale.setlocale(locale.LC_ALL, code)
-    except Locale.Error:
-      failed += code
+    except locale.Error:
+      failed.append(code)
   if (failed):
     print('Invalid locales: %s' % ', '.join(failed))
   sys.exit(len(failed) > 0)
