@@ -22,8 +22,6 @@
   ansible.builtin.command:
     argv: '{{ _locales_validate_cmd_argv }}'
   changed_when: false
-  # Run task even in check mode.
-  check_mode: false
 
 - name: Apply locales configuration
   ansible.builtin.template:

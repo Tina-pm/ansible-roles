@@ -64,20 +64,14 @@ _locales_clean_conf: |-
     ansible.builtin.combine(dict(LANG=_locales_requested_conf.LANG))
   }}
 
-# All the locale tags in the requested configuration, considering LANGUAGE is a
-# list of tags.
+# All the locale tags in the requested configuration. Locales specified in the
+# LANGUAGE var are not validated, as it is not clear how to do so.
 _locales_used_locales: |-
-  {% set wo_languages =
+  {{
     (
       _locales_requested_conf |
       ansible.builtin.combine(dict(LANGUAGE=None))
-    ).values()
-  %}
-  {% set languages_val = _locales_requested_conf.get('LANGUAGE') or '' %}
-  {% set languages =
-    (languages_val | ansible.builtin.split(':') if languages_val else []) %}
-  {{
-    (wo_languages + languages) |
+    ).values() |
     ansible.builtin.select() |
     ansible.builtin.unique
   }}
@@ -90,8 +84,8 @@ _locales_validate_script: |
   for code in sys.argv[1:]:
     try:
       locale.setlocale(locale.LC_ALL, code)
-    except Locale.Error:
-      failed += code
+    except locale.Error:
+      failed.append(code)
   if (failed):
     print('Invalid locales: %s' % ', '.join(failed))
   sys.exit(len(failed) > 0)
