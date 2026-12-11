@@ -11,21 +11,9 @@ _a2_conffile_group: |-
   {{ apache2__conffile_group or 'root' }}
 
 _a2_listen_http: |-
-  {{
-    []
-    if not apache2__listen_http else
-    [apache2__listen_http]
-    if apache2__listen_http is not iterable or apache2__listen_http is string
-    else apache2__listen_http
-  }}
+  {{ apache2__listen_http | d([], true) | tina_pm.common.to_list }}
 _a2_listen_https: |-
-  {{
-    []
-    if not apache2__listen_https else
-    [apache2__listen_https]
-    if apache2__listen_https is not iterable or apache2__listen_https is string
-    else apache2__listen_https
-  }}
+  {{ apache2__listen_https | d([], true) | tina_pm.common.to_list }}
 
 _a2_fragments: |-
   {% filter from_yaml %}
@@ -109,12 +97,7 @@ __a2_logrotate_conf_globs: |-
   }}
 _a2_logrotate_conf:
   globs: |-
-    {{
-      [__a2_logrotate_conf_globs]
-      if (__a2_logrotate_conf_globs is not iterable or
-          __a2_logrotate_conf_globs is string)
-      else __a2_logrotate_conf_globs
-    }}
+    {{ __a2_logrotate_conf_globs | tina_pm.common.to_list }}
   interval: |-
     {{ __a2_logrotate_conf.get('interval') or 'daily' }}
   rotate: |-

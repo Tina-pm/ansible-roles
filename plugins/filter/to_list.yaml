@@ -1,0 +1,29 @@
+# vim:ts=2:sw=2:et:ai:sts=2
+---
+DOCUMENTATION:
+  name: to_list
+  author: Dato Simó
+  version_added: 3.0.0
+  short_description: Coalesce the input value into a list
+  description:
+    - Coalesce the input value into a list.
+    - If the received value is a non-string iterable, behaves like the built-in
+      P(ansible.builtin.list#filter) filter.
+    - Otherwise, it returns a one-item list containing the input.
+  options:
+    _input:
+      description: Value to convert
+      type: raw
+      required: true
+
+EXAMPLES: |
+  # ['foo']
+  {{ 'foo' | tina_pm.common.to_list() }}
+
+  # ['bar']
+  {{ ['bar'] | tina_pm.common.to_list() }}
+
+RETURN:
+  _value:
+    description: The input value converted to a list.
+    type: list
