@@ -1,0 +1,67 @@
+# vim:ts=2:sw=2:et:ai:sts=2
+---
+argument_specs:
+  main:
+    short_description:
+      Install packages using distribution's mechanism (apt, dnf)
+    author:
+      - Martina Ferrari
+    options:
+      packages__install:
+        description:
+          - List of package names to install.
+          - Each entry should be either a string with the package name, or an
+            array specifying the package name, version comparator, and version
+            specification, e.g. V<['pkg_name', '>=', '1.0']>.
+          - You can also pass a URL or a local path to a package file.
+        type: list
+        elements: raw
+        default: []
+
+      packages__update_cache:
+        description: Automatically update the packages cache if it is outdated.
+        type: bool
+        default: false
+
+      packages__cache_ttl:
+        description:
+          - Update the package cache only if it is older than the specified
+            amount of seconds.
+          - Ignored for dnf
+        type: int
+        default: 60
+
+      packages__allow_downgrade:
+        description:
+          Specify if the named package and version is allowed to downgrade a
+          maybe already installed higher version of that package.
+        type: bool
+        default: false
+
+      packages__install_recommended:
+        description:
+          If V<true>, install "recommended" (apt) or "weak dependency" (dnf)
+          packages automatically. Use the OS default if unspecified or V<null>.
+        type: raw
+        default: null
+
+      packages__remove:
+        description: List of package names to remove.
+        type: list
+        elements: str
+        default: []
+
+      packages__autoremove:
+        description:
+          If V<true>, removes all "leaf" packages from the system that were
+          originally installed as dependencies of user-installed packages but
+          which are no longer required by any such package.
+        type: bool
+        default: false
+
+      packages__purge_removed:
+        description:
+          - If V<true>, remove configuration files when removing packages.
+          - Ignored for dnf, which always removes configuration files.
+        type: bool
+        default: true
