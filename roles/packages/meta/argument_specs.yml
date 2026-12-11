@@ -37,7 +37,7 @@ argument_specs:
         type: bool
         default: false
 
-      packages__install__recommended:
+      packages__install_recommended:
         description:
           If V<true>, install "recommended" (apt) or "weak dependency" (dnf)
           packages automatically. Use the OS default if unspecified or V<null>.
