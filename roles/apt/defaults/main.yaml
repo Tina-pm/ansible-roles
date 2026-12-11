@@ -1,18 +1,18 @@
 # vim:ts=2:sw=2:et:ai:sts=2
 ---
 
-apt__distro: '{{ apt__default_distro }}'
-apt__mirror: '{{ apt__default_mirror }}'
-apt__components: '{{ apt__default_components }}'
+apt__distro: '{{ _apt_default_distro }}'
+apt__mirror: '{{ _apt_default_mirror }}'
+apt__components: '{{ _apt_default_components }}'
 
-apt__security_distro: '{{ apt__default_security_distro }}'
-apt__security_mirror: '{{ apt__default_security_mirror }}'
-apt__updates_distro: '{{ apt__default_updates_distro }}'
-apt__updates_mirror: '{{ apt__default_updates_mirror }}'
-apt__prop_updates_distro: '{{ apt__default_prop_updates_distro }}'
-apt__prop_updates_mirror: '{{ apt__default_prop_updates_mirror }}'
-apt__backports_distro: '{{ apt__default_backports_distro }}'
-apt__backports_mirror: '{{ apt__default_backports_mirror }}'
+apt__security_distro: '{{ _apt_default_security_distro }}'
+apt__security_mirror: '{{ _apt_default_security_mirror }}'
+apt__updates_distro: '{{ _apt_default_updates_distro }}'
+apt__updates_mirror: '{{ _apt_default_updates_mirror }}'
+apt__prop_updates_distro: '{{ _apt_default_prop_updates_distro }}'
+apt__prop_updates_mirror: '{{ _apt_default_prop_updates_mirror }}'
+apt__backports_distro: '{{ _apt_default_backports_distro }}'
+apt__backports_mirror: '{{ _apt_default_backports_mirror }}'
 
 apt__install_recommends: false
 
@@ -53,4 +53,4 @@ apt__purge_removed: false
 
 # Use distro information to determine correct Python interpreter.
 ansible_python_interpreter: |-
-  {{ '/usr/bin/python3' if apt__python3_is_default else '/usr/bin/python' }}
+  {{ '/usr/bin/python3' if _apt_python3_is_default else '/usr/bin/python' }}

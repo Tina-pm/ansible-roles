@@ -1,0 +1,11 @@
+# vim:ts=2:sw=2:et:ai:sts=2
+---
+
+packages__install: []
+packages__update_cache: false
+packages__cache_ttl: 60
+packages__allow_downgrade: false
+packages__install_recommended: ~
+packages__remove: []
+packages__autoremove: false
+packages__purge_removed: true
