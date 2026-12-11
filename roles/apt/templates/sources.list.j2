@@ -4,24 +4,24 @@
 {%- set components = apt__components or '' %}
 {%- set components = components if components is string else components | join(' ') -%}
 
-deb {{ apt__mirror }} {{ apt__distro }} {{ components }}
-# deb-src {{ apt__mirror }} {{ apt__distro }} {{ components }}
-{% if apt__distro_has_security %}
+deb {{ apt__mirror }} {{ _apt_distro_name }} {{ components }}
+# deb-src {{ apt__mirror }} {{ _apt_distro_name }} {{ components }}
+{% if _apt_distro_has_security %}
 
 deb {{ apt__security_mirror }} {{ apt__security_distro }} {{ components }}
 # deb-src {{ apt__security_mirror }} {{ apt__security_distro }} {{ components }}
 {% endif %}
-{% if apt__distro_has_updates %}
+{% if _apt_distro_has_updates %}
 
 deb {{ apt__updates_mirror }} {{ apt__updates_distro }} {{ components }}
 # deb-src {{ apt__updates_mirror }} {{ apt__updates_distro }} {{ components }}
 {% endif %}
-{% if apt__distro_has_proposed_updates %}
+{% if _apt_distro_has_proposed_updates %}
 
 deb {{ apt__prop_updates_mirror }} {{ apt__prop_updates_distro }} {{ components }}
 # deb-src {{ apt__prop_updates_mirror }} {{ apt__prop_updates_distro }} {{ components }}
 {% endif %}
-{% if apt__distro_has_backports %}
+{% if _apt_distro_has_backports %}
 
 deb {{ apt__backports_mirror }} {{ apt__backports_distro }} {{ components }}
 # deb-src {{ apt__backports_mirror }} {{ apt__backports_distro }} {{ components }}

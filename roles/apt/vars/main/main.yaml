@@ -1,0 +1,147 @@
+# vim:ts=2:sw=2:et:ai:sts=2
+---
+
+# Distribution aliases.
+_apt_distro_aliases: |-
+  {{
+    tina__supported_distros.ubuntu.aliases |
+    ansible.builtin.combine(tina__supported_distros.debian.aliases)
+  }}
+
+# Distribution information (vendor, version) indexed by name.
+_apt_distro_name2info: |-
+  {{
+    dict(
+      (
+        tina__supported_distros.debian.releases.keys() +
+        tina__supported_distros.ubuntu.releases.keys()
+      ) |
+      ansible.builtin.zip(
+        (
+          ['debian'] * (tina__supported_distros.debian.releases | length) +
+          ['ubuntu'] * (tina__supported_distros.ubuntu.releases | length)
+        ) |
+        ansible.builtin.zip(
+          tina__supported_distros.debian.releases.values() +
+          tina__supported_distros.ubuntu.releases.values()
+        )
+      )
+    )
+  }}
+
+_apt_default_distro: |-
+  {{ _apt_distro_aliases.get('stable') }}
+
+## Computed properties for user-defined `apt__distro`.
+
+_apt_distro_name: |-
+  {{ _apt_distro_aliases.get(apt__distro, apt__distro) }}
+
+_apt_distro_info: |-
+  {{ _apt_distro_name2info.get(_apt_distro_name, ['unknown', -1]) }}
+
+_apt_vendor: |-
+  {{ _apt_distro_info[0] }}
+
+_apt_distro_ver: |-
+  {{ _apt_distro_info[1] }}
+
+_apt_distro_is_unstable: |-
+  {{ _apt_distro_name == 'sid' }}
+
+# Distributions with full support.
+_apt_distro_is_current: |-
+  {{
+    _apt_distro_name in (
+      tina__supported_distros.debian.current +
+      tina__supported_distros.ubuntu.current
+    )
+  }}
+
+_apt_distro_has_security: |-
+  {{
+    (_apt_distro_ver is version('2.1', 'ge') and not _apt_distro_is_unstable)
+    or _apt_vendor == 'ubuntu'
+  }}
+
+_apt_distro_has_updates: |-
+  {{ _apt_distro_is_current }}
+
+_apt_distro_has_proposed_updates: |-
+  {{ _apt_distro_is_current }}
+
+_apt_distro_has_backports: |-
+  {{
+    (_apt_distro_ver is version('12', 'ge') and not _apt_distro_is_unstable)
+    or _apt_vendor == 'ubuntu'
+  }}
+
+_apt_python3_is_default: |-
+  {{
+    _apt_distro_ver is version('18.04', 'gt')
+    if _apt_vendor == 'ubuntu' else
+    _apt_distro_ver is version('11', 'ge')
+  }}
+
+## Computed defaults based on user-defined `apt__distro`.
+
+_apt_default_security_distro: |-
+  {{
+    _apt_distro_name + (
+      '-security' if (
+        _apt_distro_ver is version('11', 'ge') or _apt_vendor == 'ubuntu'
+      ) else '/updates'
+    )
+  }}
+
+_apt_default_updates_distro: '{{ _apt_distro_name }}-updates'
+
+_apt_default_prop_updates_distro: |-
+  {{
+    _apt_distro_name + (
+      '-proposed-updates' if _apt_vendor == 'debian' else '-proposed'
+    )
+  }}
+
+_apt_default_backports_distro: '{{ _apt_distro_name }}-backports'
+
+_apt_default_mirror: |-
+  {{
+    (
+      'http://archive.ubuntu.com/ubuntu/'
+      if _apt_distro_is_current else
+      'http://old-releases.ubuntu.com/ubuntu/'
+    ) if _apt_vendor == 'ubuntu' else (
+      'http://deb.debian.org/debian/'
+      if _apt_distro_is_current or _apt_distro_is_unstable else
+      'http://archive.debian.org/debian/'
+    )
+  }}
+
+_apt_default_security_mirror: |-
+  {{
+    (
+      'http://security.ubuntu.com/ubuntu/'
+      if _apt_distro_is_current else
+      'http://old-releases.ubuntu.com/ubuntu/'
+    ) if _apt_vendor == 'ubuntu' else (
+      'http://security.debian.org/debian-security/'
+      if _apt_distro_is_current else
+      'http://archive.debian.org/debian-security/'
+    )
+  }}
+
+_apt_default_updates_mirror: '{{ apt__mirror }}'
+
+_apt_default_prop_updates_mirror: '{{ apt__mirror }}'
+
+_apt_default_backports_mirror: '{{ apt__mirror }}'
+
+_apt_default_components: |-
+  {{
+    ['main',  'universe',  'restricted',  'multiverse']
+    if _apt_vendor == 'ubuntu' else
+    ['main', 'contrib', 'non-free', 'non-free-firmware']
+    if _apt_distro_ver is version('12', 'ge') else
+    ['main', 'contrib', 'non-free']
+  }}
