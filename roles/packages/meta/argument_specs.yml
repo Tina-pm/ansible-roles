@@ -16,6 +16,7 @@ argument_specs:
           - You can also pass a URL or a local path to a package file.
         type: list
         elements: raw
+        default: []
 
       packages__update_cache:
         description: Automatically update the packages cache if it is outdated.
@@ -48,6 +49,7 @@ argument_specs:
         description: List of package names to remove.
         type: list
         elements: str
+        default: []
 
       packages__autoremove:
         description:
