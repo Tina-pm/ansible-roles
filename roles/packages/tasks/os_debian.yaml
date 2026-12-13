@@ -1,0 +1,20 @@
+# vim:ts=2:sw=2:et:ai:sts=2
+---
+
+- name: Install requested packages
+  ansible.builtin.apt:
+    name: '{{ _packages_install_apt }}'
+    state: present
+    update_cache: '{{ _packages_update_cache }}'
+    cache_valid_time: '{{ _packages_cache_valid_time }}'
+    allow_downgrade: '{{ _packages_allow_downgrade }}'
+    install_recommends: '{{ _packages_install_recommended }}'
+  when: _packages_install_apt | ansible.builtin.length > 0
+
+- name: Remove requested packages
+  ansible.builtin.apt:
+    name: '{{ _packages_remove }}'
+    state: absent
+    autoremove: '{{ _packages_autoremove }}'
+    purge: '{{ _packages_purge_removed }}'
+  when: _packages_remove | ansible.builtin.length > 0
