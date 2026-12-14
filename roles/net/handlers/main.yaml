@@ -23,7 +23,26 @@
   when: _net__config_backend == 'ifupdown'
   changed_when: true
 
-- name: _tina_net_update_initramfs
+- name: Reload NetworkManager
+  ansible.builtin.systemd_service:
+    name: NetworkManager
+    state: reloaded
+  listen: _tina_net_reload_nm
+  when: _net__config_backend == 'networkmanager'
+
+- name: Reconfigure network with NetworkManager
+  ansible.builtin.shell:  # noqa: risky-shell-pipe
+    cmd: |
+      nmcli connection reload
+      {% for connection in _net__nm_connection_ids %}
+      nmcli connection up '{{ connection }}' || true
+      {% endfor %}
+  listen: _tina_net_reconfigure
+  when: _net__config_backend == 'networkmanager'
+  changed_when: true
+
+- name: Update initramfs
   ansible.builtin.command:
-    cmd: update-initramfs -u -k all
+    cmd: '{{ _net__initramfs_update_command }}'
+  listen: _tina_net_update_initramfs
   changed_when: true

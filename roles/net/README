@@ -15,7 +15,7 @@ Configuration and naming are separate concerns with separate backends:
 
 - Network Configuration:
   - Variable: `net__config_backend`
-  - Values: `auto`, `ifupdown`
+  - Values: `auto`, `ifupdown`, `networkmanager`
 - Naming:
   - Variable: `net__naming_backend`
   - Values: `auto`, `udev_rules`, `none`
