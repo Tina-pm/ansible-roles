@@ -54,3 +54,13 @@ argument_specs:
           If C<true>, do not raise an error if no fact-based file is found.
         type: bool
         default: false
+
+      include_per_os__facts:
+        description:
+          - Mapping used to resolve C(include_per_os__try_facts) names.
+          - When omitted or C(null), uses C(ansible_facts) and gathers missing
+            facts when needed.
+          - Set this to select by a computed mapping such as C(os__info)
+            instead of gathered facts.
+        type: dict
+        default: ~

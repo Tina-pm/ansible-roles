@@ -10,3 +10,6 @@ include_per_os__try_facts:
   - [distribution]
   - [os_family]
 include_per_os__skip: false
+# Fact mapping used to build file names. When null, use ansible_facts and
+# gather missing facts when needed.
+include_per_os__facts: ~
