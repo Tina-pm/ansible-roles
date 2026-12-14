@@ -1,6 +1,16 @@
 # vim:ts=2:sw=2:et:ai:sts=2
 ---
-- name: _tina_reconfigure_network
+- name: Apply persistent interface names
+  ansible.builtin.shell:  # noqa: risky-shell-pipe
+    cmd: |
+      udevadm control --reload
+      udevadm trigger --action add --subsystem-match net
+      udevadm settle
+  listen: _tina_net_apply_naming
+  when: _net__naming_backend == 'udev_rules'
+  changed_when: true
+
+- name: _tina_net_reconfigure
   ansible.builtin.shell:  # noqa: risky-shell-pipe
     cmd: >-
       networkctl reload;
@@ -8,13 +18,12 @@
       for dev in `ls /sys/class/net`; do
         ip link set dev $dev down;
       done;
-      udevadm control --reload;
-      udevadm trigger --action add --subsystem-match net;
       ip addr flush scope global;
       ifup --verbose --all --force;
+  when: _net__config_backend == 'ifupdown'
   changed_when: true
 
-- name: _tina_update_initramfs
+- name: _tina_net_update_initramfs
   ansible.builtin.command:
     cmd: update-initramfs -u -k all
   changed_when: true

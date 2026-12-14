@@ -1,0 +1,12 @@
+# vim:ts=2:sw=2:et:ai:sts=2
+---
+# Default backends for Debian OS family hosts.
+_net__default_config_backend: ifupdown
+_net__default_naming_backend: udev_rules
+
+# Backends available on Debian OS family hosts.
+_net__available_config_backends:
+  - ifupdown
+_net__available_naming_backends:
+  - udev_rules
+  - none

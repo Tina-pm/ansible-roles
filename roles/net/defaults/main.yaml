@@ -1,7 +1,15 @@
 ---
 # vim:ts=2:sw=2:et:ai:sts=2
 
-net__use_udev_persistent_rules: false
+# Backend that configures addresses and routes. `auto` selects the backend for
+# the host operating system.
+net__config_backend: auto
+
+# Backend that gives interfaces a persistent name based on their MAC address.
+# `auto` selects the backend for the host operating system, `none` leaves the
+# kernel names in place.
+net__naming_backend: auto
+
 net__interfaces:
 #  eno1:
 #    allow: hotplug

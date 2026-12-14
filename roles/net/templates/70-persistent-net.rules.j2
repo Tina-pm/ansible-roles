@@ -1,6 +1,6 @@
 # {{ ansible_managed }}
 
-{% for iface, config in net__interfaces.items() %}
+{% for iface, config in _net__interfaces.items() %}
 {% set rule = config.get('udev_persistent_rule') %}
 {% if rule %}
 SUBSYSTEM=="net", ACTION=="add", DRIVERS=="?*",
