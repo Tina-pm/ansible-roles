@@ -32,6 +32,13 @@
     hostname__fqdn: '{{ base_setup__set_hostname }}'
   when: base_setup__set_hostname is ansible.builtin.truthy(convert_bool=true)
 
+- name: Configure sshd
+  ansible.builtin.include_role:
+    name: sshd
+  vars:
+    sshd__password_auth_allowed: '{{ base_setup__sshd_password_auth_allowed }}'
+    sshd__root_login_allowed: '{{ base_setup__sshd_root_login_allowed }}'
+
 - name: Setup APT, upgrade installed packages, and install base packages
   ansible.builtin.include_role:
     name: apt
@@ -42,6 +49,8 @@
     apt__packages_to_install: '{{ base_setup__pkg_install }}'
     apt__services_to_enable: '{{ base_setup__svc_enable_start }}'
     apt__services_to_start: '{{ base_setup__svc_enable_start }}'
+    libvirt__vm_use_qemu_connection: false
+    ansible_host_key_checking: false
   when: ansible_facts.os_family == 'Debian'
 
 - name: Install postfix
@@ -126,10 +135,3 @@
     src: bash.bashrc.j2
     dest: /etc/bash.bashrc
     mode: '0644'
-
-- name: Configure sshd
-  ansible.builtin.include_role:
-    name: sshd
-  vars:
-    sshd__password_auth_allowed: '{{ base_setup__sshd_password_auth_allowed }}'
-    sshd__root_login_allowed: '{{ base_setup__sshd_root_login_allowed }}'
