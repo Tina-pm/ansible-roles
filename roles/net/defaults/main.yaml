@@ -10,6 +10,9 @@ net__config_backend: auto
 # kernel names in place.
 net__naming_backend: auto
 
+# Prefix for NetworkManager connection profile names.
+net__nm_connection_prefix: net-
+
 net__interfaces:
 #  eno1:
 #    allow: hotplug

@@ -7,6 +7,13 @@ _net__default_naming_backend: udev_rules
 # Backends available on Debian OS family hosts.
 _net__available_config_backends:
   - ifupdown
+  - networkmanager
 _net__available_naming_backends:
   - udev_rules
   - none
+
+# Package that provides NetworkManager and nmcli.
+_net__nm_package: network-manager
+
+# Command used to refresh the initramfs after changing interface names.
+_net__initramfs_update_command: update-initramfs -u -k all

@@ -1,10 +1,7 @@
 # {{ ansible_managed }}
-{% with %}
-{% set interfaces = net__interfaces if 'lo' in net__interfaces else
-    (net__lo_config | combine(net__interfaces)) %}
-{% for iface in interfaces %}
-{% set allow = interfaces[iface].get('allow') %}
-{% set iface_cfg = interfaces[iface].get('config') or {} %}
+{% for iface in _net__interfaces %}
+{% set allow = _net__interfaces[iface].get('allow') %}
+{% set iface_cfg = _net__interfaces[iface].get('config') or {} %}
 {% if iface_cfg %}
 {% if allow %}
 
@@ -16,7 +13,15 @@ allow-{{ allow }} {{ iface }}
 iface {{ iface }} {{ family }} {{ method }}
 {% for cfg_key, cfg_value in cfg.items()
     if cfg_value not in ('', none) and cfg_key not in ('method',) %}
-{% if cfg_key in ('pre-up', 'up', 'post-up', 'pre-down', 'down', 'post-down') %}
+{% if cfg_key == 'routes' %}
+{% for net, gw in cfg_value %}
+  up ip route add {{ net }} via {{ gw }} dev $IFACE
+{% endfor %}
+{% for net, gw in cfg_value %}
+  down ip route del {{ net }} via {{ gw }} dev $IFACE
+{% endfor %}
+{% elif cfg_key in ('pre-up', 'up', 'post-up',
+    'pre-down', 'down', 'post-down') %}
 {% set cfg_value = cfg_value.split('\n') if cfg_value is string else cfg_value %}
 {% for value in cfg_value if value not in ('', none) %}
   {{ cfg_key }} {{ value }}
@@ -31,4 +36,3 @@ iface {{ iface }} {{ family }} {{ method }}
 {% endfor %}
 {% endif %}
 {% endfor %}
-{% endwith %}

@@ -1,0 +1,107 @@
+# vim:ts=2:sw=2:et:ai:sts=2
+---
+# Configure addresses and routes with NetworkManager.
+
+- name: Ensure NetworkManager is present
+  ansible.builtin.package:
+    name: '{{ _net__nm_package }}'
+    state: present
+
+- name: Check NetworkManager connection directories
+  ansible.builtin.stat:
+    path: '{{ item }}'
+  loop:
+    - /etc/NetworkManager/system-connections
+    - /run/NetworkManager/system-connections
+  register: _nm_conn_dirs
+  when: _cloud_init_cfg.stat.exists
+
+- name: Find cloud-init generated NetworkManager connection profiles
+  ansible.builtin.find:
+    paths: '{{ _nm_existing_conn_dirs }}'
+    patterns: cloud-init*
+    file_type: any
+  register: _nm_cloud_init_profiles
+  vars:
+    _nm_existing_conn_dirs: >-
+      {{ (_nm_conn_dirs.results | default([])) |
+         selectattr('stat.exists', 'defined') |
+         selectattr('stat.exists') | map(attribute='stat.path') | list }}
+  when:
+    - _cloud_init_cfg.stat.exists
+    - _nm_existing_conn_dirs | length > 0
+
+- name: Remove cloud-init generated NetworkManager connection profiles
+  ansible.builtin.file:
+    path: '{{ item.path }}'
+    state: absent
+  loop: '{{ _nm_cloud_init_profiles.files | default([]) }}'
+  when: _cloud_init_cfg.stat.exists
+
+- name: Create NetworkManager configuration directory
+  ansible.builtin.file:
+    path: /etc/NetworkManager/conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Disable NetworkManager DNS management
+  ansible.builtin.copy:
+    dest: /etc/NetworkManager/conf.d/99-ansible-dns.conf
+    content: |
+      [main]
+      dns=none
+    owner: root
+    group: root
+    mode: '0644'
+  notify: _tina_net_reload_nm
+
+- name: Ensure NetworkManager is enabled and running
+  ansible.builtin.systemd_service:
+    name: NetworkManager
+    state: started
+    enabled: true
+
+- name: Create NetworkManager connection profiles
+  community.general.nmcli:
+    conn_name: '{{ item.conn_name }}'
+    ifname: '{{ item.ifname }}'
+    type: '{{ item.type }}'
+    state: present
+    autoconnect: '{{ item.autoconnect }}'
+    mac: '{{ item.mac | default(omit) }}'
+    method4: '{{ item.method4 }}'
+    method6: '{{ item.method6 }}'
+    ip4: '{{ item.ip4 | default(omit) }}'
+    ip6: '{{ item.ip6 | default(omit) }}'
+    gw4: '{{ item.gw4 | default(omit) }}'
+    gw6: '{{ item.gw6 | default(omit) }}'
+    routes4_extended: '{{ item.routes4_extended | default(omit) }}'
+    routes6_extended: '{{ item.routes6_extended | default(omit) }}'
+  loop: '{{ _net__nm_profiles }}'
+  loop_control:
+    label: '{{ item.conn_name }}'
+  notify: _tina_net_reconfigure
+  when: net__interfaces is ansible.builtin.truthy
+
+- name: List existing NetworkManager connection profiles
+  ansible.builtin.command:
+    cmd: nmcli --terse --fields NAME connection show
+  register: _net_nm_connections
+  changed_when: false
+  check_mode: false
+  when: net__interfaces is ansible.builtin.truthy
+
+- name: Remove stale NetworkManager connection profiles
+  community.general.nmcli:
+    conn_name: '{{ item }}'
+    state: absent
+  loop: >-
+    {{ (_net_nm_connections.stdout_lines | default([])) |
+       select('match', '^' ~ net__nm_connection_prefix) |
+       difference(_net__nm_connection_ids) }}
+  loop_control:
+    label: '{{ item }}'
+  notify: _tina_net_reconfigure
+  when: net__interfaces is ansible.builtin.truthy
