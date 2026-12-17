@@ -1,12 +1,28 @@
 # Net role
 
-(Re-)configures host networking using ifupdown, optionally renaming interfaces
-based on MAC address.
+(Re-)configures host networking, optionally renaming interfaces based on
+their MAC address.
 
 Note: this role disables cloud-init handling of network configuration.
 
-See /usr/share/doc/udev/README.Debian.gz for details on how interface renaming
-is handled.
+Configuration and naming are separate concerns with separate backends:
+
+- The configuration backend sets addresses, routes, and related options.
+- The naming backend writes rules that systemd-udevd uses to rename an
+  interface before the configuration backend uses it.
+
+## Backends
+
+- Network Configuration:
+  - Variable: `net__config_backend`
+  - Values: `auto`, `ifupdown`
+- Naming:
+  - Variable: `net__naming_backend`
+  - Values: `auto`, `udev_rules`, `none`
+
+`auto` selects the default for the host OS family. The default and the
+available backends come from the `vars/net_<os_family>.yaml` file loaded
+through the `include_per_os` role.
 
 ## Troubleshooting
 

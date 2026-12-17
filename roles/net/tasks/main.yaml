@@ -1,5 +1,46 @@
 # vim:ts=2:sw=2:et:ai:sts=2
 ---
+- name: Load network defaults for the OS family
+  ansible.builtin.include_role:
+    name: include_per_os
+  vars:
+    include_per_os__type: vars
+    include_per_os__prefix: net_
+    include_per_os__try_facts:
+      - [os_family]
+    include_per_os__skip: true
+
+- name: Require network defaults for the OS family
+  ansible.builtin.assert:
+    that:
+      - _net__default_config_backend is defined
+      - _net__default_naming_backend is defined
+      - _net__available_config_backends is defined
+      - _net__available_naming_backends is defined
+      - _net__initramfs_update_command is defined
+    quiet: true
+    fail_msg: >-
+      No network defaults are defined for this operating system:
+      {{ ansible_facts.os_family }}.
+
+- name: Validate network backend configuration
+  ansible.builtin.assert:
+    that:
+      - net__config_backend == 'auto' or
+        net__config_backend in _net__available_config_backends
+      - net__naming_backend == 'auto' or
+        net__naming_backend in _net__available_naming_backends
+      - _net__config_backend in _net__available_config_backends
+      - _net__naming_backend in _net__available_naming_backends
+    quiet: true
+    fail_msg: >-
+      Unsupported network backend configuration: net__config_backend is
+      "{{ net__config_backend }}", net__naming_backend is
+      "{{ net__naming_backend }}", and the OS family is
+      "{{ ansible_facts.os_family }}". Available configuration backends are
+      {{ (_net__available_config_backends | d([])) | join(', ') }};
+      available naming backends are
+      {{ (_net__available_naming_backends | d([])) | join(', ') }}.
 
 - name: Check cloud-init presence
   ansible.builtin.stat:
@@ -43,33 +84,12 @@
   loop: '{{ _networkd_cfg.files + _netplan_cfg.files }}'
   when: _cloud_init_cfg.stat.exists
 
-- name: Ensure ifupdown is present
-  ansible.builtin.package:
-    name: ifupdown
-    state: present
+- name: Configure interface naming
+  ansible.builtin.include_tasks: naming/{{ _net__naming_backend }}.yaml
+  when: _net__naming_backend != 'none'
 
-- name: Create udev persistent rules
-  ansible.builtin.template:
-    src: 70-persistent-net.rules.j2
-    dest: /etc/udev/rules.d/70-persistent-net.rules
-    owner: root
-    group: root
-    mode: '0644'
-  notify:
-    - _tina_reconfigure_network
-    - _tina_update_initramfs
-  when: net__use_udev_persistent_rules | bool
-
-- name: Configure interfaces
-  ansible.builtin.template:
-    src: interfaces.j2
-    dest: /etc/network/interfaces
-    owner: root
-    group: root
-    mode: '0644'
-  notify:
-    - _tina_reconfigure_network
-  when: net__interfaces is ansible.builtin.truthy
+- name: Configure network interfaces
+  ansible.builtin.include_tasks: config/{{ _net__config_backend }}.yaml
 
 - name: Apply configuration
   ansible.builtin.meta: flush_handlers

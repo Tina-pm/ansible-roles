@@ -1,0 +1,33 @@
+# vim:ts=2:sw=2:et:ai:sts=2
+---
+
+# Effective backends: an explicit value wins over the OS default. The OS
+# defaults come from vars/net_<os_family>.yaml, loaded by include_per_os.
+_net__config_backend: >-
+  {{
+    net__config_backend if net__config_backend != 'auto' else
+    _net__default_config_backend
+  }}
+_net__naming_backend: >-
+  {{
+    net__naming_backend if net__naming_backend != 'auto' else
+    _net__default_naming_backend
+  }}
+
+# Interfaces to manage, including the loopback interface.
+_net__interfaces: >-
+  {{
+    {} if not net__interfaces else
+    (net__lo_config | combine(net__interfaces))
+  }}
+
+# Interfaces that ask for a persistent name based on their MAC address.
+_net__named_interfaces: >-
+  {{
+    _net__interfaces | dict2items |
+    rejectattr('key', 'equalto', 'lo') |
+    selectattr('value.udev_persistent_rule', 'defined') |
+    selectattr('value.udev_persistent_rule.address', 'defined') |
+    rejectattr('value.udev_persistent_rule.address', 'none') |
+    list
+  }}

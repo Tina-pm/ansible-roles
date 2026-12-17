@@ -1,0 +1,18 @@
+# vim:ts=2:sw=2:et:ai:sts=2
+---
+# Configure addresses and routes with ifupdown.
+
+- name: Ensure ifupdown is present
+  ansible.builtin.package:
+    name: ifupdown
+    state: present
+
+- name: Configure interfaces
+  ansible.builtin.template:
+    src: interfaces.j2
+    dest: /etc/network/interfaces
+    owner: root
+    group: root
+    mode: '0644'
+  notify: _tina_net_reconfigure
+  when: net__interfaces is ansible.builtin.truthy
