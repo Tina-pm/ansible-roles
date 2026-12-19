@@ -1,6 +1,15 @@
 # vim:ts=2:sw=2:et:ai:sts=2
 ---
 
+# Use ansible_facts by default; a provided mapping skips fact gathering.
+_include_per_os_use_ansible_facts: |-
+  {{ include_per_os__facts is ansible.builtin.falsy }}
+_include_per_os_source: |-
+  {{
+    ansible_facts if _include_per_os_use_ansible_facts else
+    include_per_os__facts
+  }}
+
 # Do we need to gather facts?
 _include_per_os_needed_facts: |-
   {{
@@ -10,10 +19,12 @@ _include_per_os_needed_facts: |-
   }}
 _include_per_os_missing_facts: |-
   {{
-    _include_per_os_needed_facts |
-    map("extract", ansible_facts) |
-    reject("ansible.builtin.defined") |
-    length > 0
+    _include_per_os_use_ansible_facts and (
+      _include_per_os_needed_facts |
+      map('extract', ansible_facts) |
+      reject('ansible.builtin.defined') |
+      length > 0
+    )
   }}
 
 # Filter this role from the search path.
@@ -41,12 +52,13 @@ _include_per_os_paths: |-
     ansible.builtin.map('ansible.builtin.path_join')
   }}
 
-# Construct possible file names from ansible_facts.
+# Construct possible file names from the selected fact source.
 _include_per_os_try_names: |-
   {{
     include_per_os__try_facts |
     ansible.builtin.map(
-      'ansible.builtin.map', 'ansible.builtin.extract', ansible_facts,
+      'ansible.builtin.map', 'ansible.builtin.extract',
+      _include_per_os_source,
     ) |
     ansible.builtin.map('ansible.builtin.join', '-') |
     ansible.builtin.map('ansible.builtin.lower')
