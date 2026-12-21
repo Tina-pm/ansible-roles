@@ -9,8 +9,8 @@
     name: '{{ user.name }}'
     comment: '{{ user.gecos }}'
     password: '{{ user.password }}'
-    groups: '{{
-      user.groups if user.groups is string else ",".join(user.groups) }}'
+    groups: |-
+      {{ user.groups if user.groups is string else ','.join(user.groups) }}
     append: '{{ user.append }}'
     home: '{{ user.home }}'
     create_home: '{{ user.create_home }}'
@@ -24,7 +24,8 @@
     dest: /etc/aliases
     line: '{{ user.name }}: {{ user.forward }}'
     regexp: '^{{ user.name }}:.*'
-    state: '{{ "present" if user.forward else "absent" }}'
+    state: |-
+      {{ 'present' if user.forward else 'absent' }}
   notify: _tina_run_newaliases
   when: >
     users__manage_aliases
@@ -35,11 +36,12 @@
     # Important: double quotes scalar is needed here so that '\n'.join() uses
     # actual newlines, and not literal r'\n'.
     # yamllint disable-line rule:quoted-strings
-    key: "{{
-      user.authorized
-      if user.authorized is string else
-      '\n'.join(user.authorized)
-      }}"
+    key: |-
+      {{
+        user.authorized
+        if user.authorized is string else
+        '\n'.join(user.authorized)
+      }}
     exclusive: true
 
 - name: '[{{ user.name }}] set-up user home: find files'
@@ -51,12 +53,12 @@
     _usr_home_files: |-
       {{
         (_usr_home_allfiles_by_state.get('file') or []) |
-        rejectattr('path', 'ansible.builtin.search', '.*\.j2$')
+        ansible.builtin.rejectattr('path', 'ansible.builtin.search', '.*\.j2$')
       }}
     _usr_home_templates: |-
       {{
         (_usr_home_allfiles_by_state.get('file') or []) |
-        selectattr('path', 'ansible.builtin.search', '.*\.j2$')
+        ansible.builtin.selectattr('path', 'ansible.builtin.search', '.*\.j2$')
       }}
     _usr_home_links: |-
       {{ _usr_home_allfiles_by_state.get('link') or [] }}
@@ -66,7 +68,7 @@
     _usr_home_allfiles_by_state: |-
       {{
         query('community.general.filetree', _usr_home_srcdir) |
-        groupby('state') | community.general.dict
+        ansible.builtin.groupby('state') | community.general.dict
       }}
 
 - name: '[{{ user.name }}] set-up user home: directories'
@@ -96,7 +98,11 @@
 - name: '[{{ user.name }}] set-up user home: templates'
   ansible.builtin.template:
     src: '{{ item.src }}'
-    dest: '{{ user.home }}/{{ item.path | regex_replace("\.j2$", "") }}'
+    dest: |-
+      {{
+        (user.home, item.path | ansible.builtin.regex_replace('\.j2$', '')) |
+        ansible.builtin.path_join
+      }}
     # Force mode if requested; then add *all* executable bits if *any* is set
     # in the source, and requested.
     mode: '{{ _usr_home_fmode }}'
