@@ -60,5 +60,6 @@
     regexp: '^root:.*'
     state: present
   when: >
-    users__root_mail_forward and users__manage_aliases
+    users__root_mail_forward is ansible.builtin.truthy and
+    users__manage_aliases | ansible.builtin.bool
   notify: _tina_run_newaliases
