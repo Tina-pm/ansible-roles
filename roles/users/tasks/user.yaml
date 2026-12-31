@@ -33,16 +33,20 @@
 - name: '[{{ user.name }}] set SSH authorized keys'
   ansible.posix.authorized_key:
     user: '{{ user.name }}'
+    key: '{{ _key }}'
+    exclusive: true
+  vars:
     # Important: double quotes scalar is needed here so that '\n'.join() uses
     # actual newlines, and not literal r'\n'.
     # yamllint disable-line rule:quoted-strings
-    key: |-
+    _nl: "\n"
+    _key: |-
       {{
-        user.authorized
-        if user.authorized is string else
-        '\n'.join(user.authorized)
+        ( user.authorized
+          if user.authorized is string else
+          _nl.join(user.authorized)
+        ) ~ _nl
       }}
-    exclusive: true
 
 - name: '[{{ user.name }}] set-up user home: find files'
   # Scan users__home_dir_templates only once and segment results to avoid
